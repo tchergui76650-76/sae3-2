@@ -168,7 +168,7 @@ void loop()
     motion_mode = STOP;
     carStop();
   }
-  if (millis() - start_time == 2000) // Enter the pendulum, the car balances...
+  if (millis() - start_time == 2000) 
   {
     key_value = '5';
   }
