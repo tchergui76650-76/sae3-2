@@ -29,16 +29,11 @@ class Quaternion {
         }
 
         Quaternion getProduct(Quaternion q) {
-            // Quaternion multiplication is defined by:
-            //     (Q1 * Q2).w = (w1w2 - x1x2 - y1y2 - z1z2)
-            //     (Q1 * Q2).x = (w1x2 + x1w2 + y1z2 - z1y2)
-            //     (Q1 * Q2).y = (w1y2 - x1z2 + y1w2 + z1x2)
-            //     (Q1 * Q2).z = (w1z2 + x1y2 - y1x2 + z1w2
             return Quaternion(
-                w*q.w - x*q.x - y*q.y - z*q.z,  // new w
-                w*q.x + x*q.w + y*q.z - z*q.y,  // new x
-                w*q.y - x*q.z + y*q.w + z*q.x,  // new y
-                w*q.z + x*q.y - y*q.x + z*q.w); // new z
+                w*q.w - x*q.x - y*q.y - z*q.z,  
+                w*q.x + x*q.w + y*q.z - z*q.y, 
+                w*q.y - x*q.z + y*q.w + z*q.x,
+                w*q.z + x*q.y - y*q.x + z*q.w); 
         }
 
         Quaternion getConjugate() {
@@ -100,25 +95,9 @@ class VectorInt16 {
         }
         
         void rotate(Quaternion *q) {
-            // http://www.cprogramming.com/tutorial/3d/quaternions.html
-            // http://www.euclideanspace.com/maths/algebra/realNormedAlgebra/quaternions/transforms/index.htm
-            // http://content.gpwiki.org/index.php/OpenGL:Tutorials:Using_Quaternions_to_represent_rotation
-            // ^ or: http://webcache.googleusercontent.com/search?q=cache:xgJAp3bDNhQJ:content.gpwiki.org/index.php/OpenGL:Tutorials:Using_Quaternions_to_represent_rotation&hl=en&gl=us&strip=1
-        
-            // P_out = q * P_in * conj(q)
-            // - P_out is the output vector
-            // - q is the orientation quaternion
-            // - P_in is the input vector (a*aReal)
-            // - conj(q) is the conjugate of the orientation quaternion (q=[w,x,y,z], q*=[w,-x,-y,-z])
             Quaternion p(0, x, y, z);
-
-            // quaternion multiplication: q * p, stored back in p
             p = q -> getProduct(p);
-
-            // quaternion multiplication: p * conj(q), stored back in p
             p = p.getProduct(q -> getConjugate());
-
-            // p quaternion is now [0, x', y', z']
             x = p.x;
             y = p.y;
             z = p.z;
@@ -168,14 +147,8 @@ class VectorFloat {
         
         void rotate(Quaternion *q) {
             Quaternion p(0, x, y, z);
-
-            // quaternion multiplication: q * p, stored back in p
             p = q -> getProduct(p);
-
-            // quaternion multiplication: p * conj(q), stored back in p
             p = p.getProduct(q -> getConjugate());
-
-            // p quaternion is now [0, x', y', z']
             x = p.x;
             y = p.y;
             z = p.z;
@@ -188,4 +161,4 @@ class VectorFloat {
         }
 };
 
-#endif /* _HELPER_3DMATH_H_ */
+#endif
