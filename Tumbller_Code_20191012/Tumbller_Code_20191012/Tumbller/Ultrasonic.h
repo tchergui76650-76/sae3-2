@@ -79,7 +79,7 @@ void measureDistance()
   }
   else if (measure_flag == 1)
   {
-    distance_value = (micros() - measure_prev_time) * 0.017; //340.29 m/s / 2 -> (340.29*100 cm) /(1000*1000 us) / 2 = 0.0170145
+    distance_value = (micros() - measure_prev_time) * 0.017; 
     measure_flag = 2;
   }
 }
