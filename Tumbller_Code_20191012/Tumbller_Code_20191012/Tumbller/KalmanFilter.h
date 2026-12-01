@@ -1,3 +1,10 @@
+/*
+ * @Document: KalmanFilter.h
+ * @Projet: SAE3-2 Robot Auto-équilibré
+ * @Filtre Kalman pour l'estimation de l'angle et de la vitesse
+ * @Appel dans la routine d'interruption de 5ms
+ */
+
 #ifndef KalmanFilter_h
 #define KalmanFilter_h
 
