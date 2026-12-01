@@ -1,3 +1,10 @@
+/*
+ * @Document: Command.h
+ * @Projet: SAE3-2 Robot Auto-équilibré
+ * @Gestion des commandes de pilotage du robot
+ * @Excécuté hors interruption de 5ms
+ */
+
 char key_value = '\0';
 char key_flag = '\0';
 char key_mode = 0;
