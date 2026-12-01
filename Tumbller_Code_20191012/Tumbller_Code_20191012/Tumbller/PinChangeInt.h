@@ -1,3 +1,10 @@
+/*
+ * @Document: PinChangeInt.h
+ * @Projet: SAE3-2 Robot Auto-équilibré
+ * @Gestion des interruptions
+ * @Les courbes d'interruption doivent rester courtes
+ */
+
 #define PCINT_VERSION 2402
 #define	detachPinChangeInterrupt(pin)				PCintPort::detachInterrupt(pin)
 #define	attachPinChangeInterrupt(pin,userFunc,mode)	PCintPort::attachInterrupt(pin, &userFunc,mode)
