@@ -4,25 +4,22 @@
  * @Module d'asservissement d'quilibre et de commander moteur
  * @Boucle d'asservissement toutes les 5 ms
  */
+
 #include "MsTimer2.h"
 #include "KalmanFilter.h"
 #include "I2Cdev.h"
-//#include "MPU6050_6Axis_MotionApps20.h"
 
 #include "MPU6050.h"
 #include "Wire.h"
 MPU6050 mpu;
 KalmanFilter kalmanfilter;
 
-//Setting PID parameters
-
 double kp_balance = 55, kd_balance = 0.75;
 double kp_speed = 10, ki_speed = 0.26;
 double kp_turn = 2.5, kd_turn = 0.5;
 
-//Setting MPU6050 calibration parameters
-double angle_zero = 0;            //x axle angle calibration
-double angular_velocity_zero = 0; //x axle angular velocity calibration
+double angle_zero = 0;          
+double angular_velocity_zero = 0; 
 
 volatile unsigned long encoder_count_right_a = 0;
 volatile unsigned long encoder_count_left_a = 0;
