@@ -1,3 +1,10 @@
+/*
+ * @Document: I2Cdev.h
+ * @Projet: SAE3-2 Robot Auto-équilibré
+ * @Couche des accès lecture et écriture sur le bus I2C
+ * @Utilise l'acquisition inertielle appeler dansla boucle d'asservissement
+ */
+
 #ifndef _I2CDEV_H_
 #define _I2CDEV_H_
 #define I2CDEV_IMPLEMENTATION       I2CDEV_ARDUINO_WIRE
