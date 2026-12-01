@@ -26,7 +26,7 @@ void voltageMeasure()
     }
     else
     {
-      if (voltage < 7.0) //The battery is low in power and needs to be charged.
+      if (voltage < 7.0) 
       {
         motion_mode = STOP;
         digitalWrite(STBY_PIN,LOW);
