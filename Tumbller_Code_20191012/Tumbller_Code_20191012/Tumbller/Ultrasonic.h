@@ -1,10 +1,9 @@
 /*
- * @Description: In User Settings Edit
- * @Author: your name
- * @Date: 2019-10-08 09:35:07
- * @LastEditTime: 2019-10-10 14:24:57
- * @LastEditors: Please set LastEditors
+ * @Document: PinChangeInt.h
+ * @Projet: SAE3-2 Robot Auto-équilibré
+ * @Aqcuisition de distance par les capteurs
  */
+
 char measure_flag = 0;
 double distance_value = 0;
 unsigned long measure_prev_time = 0;
