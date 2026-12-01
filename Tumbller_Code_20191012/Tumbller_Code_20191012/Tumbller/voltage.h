@@ -1,3 +1,9 @@
+/*
+ * @Document: PinChangeInt.h
+ * @Projet: SAE3-2 Robot Auto-équilibré
+ * @Surveillance de la tension batterie
+ */
+
 int low_voltage_flag = 1;
 unsigned long vol_measure_time = 0;
 void voltageInit()
