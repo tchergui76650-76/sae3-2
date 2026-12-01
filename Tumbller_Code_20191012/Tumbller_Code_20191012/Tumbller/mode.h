@@ -1,3 +1,9 @@
+/*
+ * @Document: PinChangeInt.h
+ * @Projet: SAE3-2 Robot Auto-équilibré
+ * @Gestion des modes de fonctionnement
+ */
+
 enum FUNCTION_MODE
 {
   IDLE,
