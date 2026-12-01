@@ -1,9 +1,8 @@
 /*
- * @Description: In User Settings Edit
- * @Author: your name
- * @Date: 2019-10-08 09:35:07
- * @LastEditTime: 2019-10-11 16:25:04
- * @LastEditors: Please set LastEditors
+ * @Document: BlanceCar.h
+ * @Projet: SAE3-2 Robot Auto-équilibré
+ * @Module d'asservissement d'quilibre et de commander moteur
+ * @Boucle d'asservissement toutes les 5 ms
  */
 #include "MsTimer2.h"
 #include "KalmanFilter.h"
