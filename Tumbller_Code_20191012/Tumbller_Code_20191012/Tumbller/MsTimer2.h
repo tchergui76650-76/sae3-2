@@ -1,3 +1,10 @@
+/*
+ * @Document: MsTimer2.h
+ * @Projet: SAE3-2 Robot Auto-équilibré
+ * @Gestion du Timer pour décelncher une interruption
+ * @Configure la période de 5ms
+ */
+
 #ifndef MsTimer2_h
 #define MsTimer2_h
 
