@@ -1,3 +1,10 @@
+/*
+ * @Document: MPU6050.h
+ * @Projet: SAE3-2 Robot Auto-équilibré
+ * @Pilote de la centrale nertielle
+ * @Interoge la boucle d'asservissement de 5ms
+ */
+
 #ifndef _MPU6050_H_
 #define _MPU6050_H_
 #include "I2Cdev.h"
