@@ -1,3 +1,9 @@
+/*
+ * @Document: Pins.h
+ * @Projet: SAE3-2 Robot Auto-équilibré
+ * @Définition des broches
+ */
+
 #ifndef Pins_h
 #define Pins_h
 
