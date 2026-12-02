@@ -1,5 +1,5 @@
 /*
- * @Document: PinChangeInt.h
+ * @Document: Ultrasonic.h
  * @Projet: SAE3-2 Robot Auto-équilibré
  * @Aqcuisition de distance par les capteurs
  */
