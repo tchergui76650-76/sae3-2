@@ -1,5 +1,5 @@
 /*
- * @Document: PinChangeInt.h
+ * @Document: mode.h
  * @Projet: SAE3-2 Robot Auto-équilibré
  * @Gestion des modes de fonctionnement
  */
