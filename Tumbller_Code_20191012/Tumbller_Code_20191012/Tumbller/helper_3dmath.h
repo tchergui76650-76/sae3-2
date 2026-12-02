@@ -1,5 +1,5 @@
 /*
- * @Document: PinChangeInt.h
+ * @Document: helper_3dmath.h
  * @Projet: SAE3-2 Robot Auto-équilibré
  * @Structure et opérations mathématiques 3D
  */
