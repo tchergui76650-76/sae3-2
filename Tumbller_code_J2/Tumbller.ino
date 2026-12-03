@@ -33,6 +33,17 @@ void functionMode()
 
 void setMotionState()
 {
+  if (standup_state == STANDUP_BALANCIER || standup8state == STANDUP_TRANSITION)
+  {
+    return;
+  }
+  if (standup_state == STANDUP_EQUILIBRE)
+  {
+    standup_state = STANDUP_IDLE;
+    motion_mode = STANDBY;
+    start_prev_time = millis();
+    return;
+  }
   switch (motion_mode)
   {
   case FORWARD:
@@ -173,5 +184,10 @@ void loop()
   if (millis() - start_time == 2000) // Enter the pendulum, the car balances...
   {
     key_value = '5';
+  }
+  if (standup_state == STANDUP_ECHEC)
+  {
+    motion_mode = STOP;
+    carStop();
   }
 }
