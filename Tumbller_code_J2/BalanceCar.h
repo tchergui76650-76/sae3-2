@@ -67,6 +67,7 @@ unsigned int standup_step_ticks = 0;
 
 void startStandUp()
 {
+  digitalWrite(STBY_PIN, HIGH);
   standup_attempt_count = 1;
   standup_elapsed_ms = 0;
   standup_step_ticks = 0;
