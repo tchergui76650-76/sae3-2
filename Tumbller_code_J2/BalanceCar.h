@@ -58,7 +58,7 @@ enum StandUpState
   STANDUP_ECHEC
 };
 
-StandUpState standup_state = STANUP_IDLE;
+StandUpState standup_state = STANDUP_IDLE;
 int standup_attempt_count = 0;
 const int STANDUP_MAX_ATTEMPTS = 3;
 unsigned long standup_elapsed_ms = 0;
@@ -71,8 +71,8 @@ void startStandUp()
   standup_elapsed_ms = 0;
   standup_step_ticks = 0;
   car_speed_integeral = 0;
-  setting_state = STANDUP_BALANCIER;
-  motion_mode = STAT;
+  standup_state = STANDUP_BALANCIER;
+  motion_mode = START;
 }
 
 
@@ -117,7 +117,7 @@ void balanceCar()
  {
    standup_elapsed_ms += 5;
    standup_step_ticks++;
-   if (standup_elapsed_ms >= STANDUP_MAX_TIME_MS || standup_attempt_count > STANDUP_MAX_ATTEMPS)
+   if (standup_elapsed_ms >= STANDUP_MAX_TIME_MS || standup_attempt_count > STANDUP_MAX_ATTEMPTS)
    {
      standup_state = STANDUP_ECHEC;
      motion_mode = STOP;
@@ -183,7 +183,7 @@ void balanceCar()
      return;
    }
  }
-  if (standup_stater == STANDUP_ECHEC)
+  if (standup_state == STANDUP_ECHEC)
   {
     pwm_left = 0;
     pwm_right = 0;
