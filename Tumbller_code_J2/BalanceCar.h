@@ -48,6 +48,35 @@ float kalmanfilter_angle;
 char balance_angle_min = -22;
 char balance_angle_max = 22;
 
+
+enum StandUpState
+{
+  STANDUP_IDLE,
+  STANDUP_BALANCIER,
+  STANDUP_TRANSITION,
+  STANDUP_EQUILIBRE,
+  STANDUP_ECHEC
+};
+
+StandUpState standup_state = STANUP_IDLE;
+int standup_attempt_count = 0;
+const int STANDUP_MAX_ATTEMPTS = 3;
+unsigned long standup_elapsed_ms = 0;
+const unsigned long STANDUP_MAX_TIME_MS = 15000;
+unsigned int standup_step_ticks = 0;
+
+void startStandUp()
+{
+  standup_attempt_count = 1;
+  standup_elapsed_ms = 0;
+  standup_step_ticks = 0;
+  car_speed_integeral = 0;
+  setting_state = STANDUP_BALANCIER;
+  motion_mode = STAT;
+}
+
+
+
 void carStop()
 {
   digitalWrite(AIN1, HIGH);
@@ -83,6 +112,86 @@ void balanceCar()
   mpu.getMotion6(&ax, &ay, &az, &gx, &gy, &gz);
   kalmanfilter.Angle(ax, ay, az, gx, gy, gz, dt, Q_angle, Q_gyro, R_angle, C_0, K1);
   kalmanfilter_angle = kalmanfilter.angle;
+
+ if (standup_state ==STANDUP_BALANCIER || standup_state == STANDUP_TRANSITION)
+ {
+   standup_elapsed_ms += 5;
+   standup_step_ticks++;
+   if (standup_elapsed_ms >= STANDUP_MAX_TIME_MS || standup_attempt_count > STANDUP_MAX_ATTEMPS)
+   {
+     standup_state = STANDUP_ECHEC;
+     motion_mode = STOP;
+     pwm_left = 0;
+     pwm_right = 0;
+     carStop();
+     return;
+   }
+   if (kalmanfilter_angle >= balance_angle_min &&kalmanfilter_angle <= balance_angle_max)
+   {
+     standup_state = STANDUP_EQUILIBRE;
+     motion_mode = START;
+     car_speed_integeral = 0;
+     setting_car_speed = 0;
+     standup_step_ticks = 0;
+   }
+   else
+   {
+     if (standup_step_ticks <= 80)
+     {
+       pwm_left = 220;
+       pwm_right = 220;
+     }
+     else if (standup_step_ticks <= 160)
+     {
+       pwm_left = -220;
+       pwm_right = -220;
+     }
+     else
+     {
+       standup_step_ticks = 0;
+       standup_attempt_count++;
+       if (standup_attempt_count > STANDUP_MAX_ATTEMPTS)
+       {
+         standup_state = STANDUP_ECHEC;
+         motion_mode = STOP;
+         pwm_left = 0;
+         pwm_right = 0;
+         carStop();
+         return;
+       }
+     }
+     if (pwm_left < 0)
+     {
+       digitalWrite(AIN1, 1);
+       analogWrite(PWMA_LEFT, -pwm_left);
+     }
+     else
+     {
+       digitalWrite(AIN1, 0);
+       analogWrite(PWMA_LEFT, pwm_left);
+     }
+     if (pwm_right < 0)
+     {
+       digitalWrite(BIN1, 1);
+       analogWrite(PWMB_RIGHT, -pwm_right);
+     }
+     else
+     {
+       digitalWrite(BIN1, 0);
+       analogWrite(PWMB_RIGHT, pwm_right);
+     }
+     return;
+   }
+ }
+  if (standup_stater == STANDUP_ECHEC)
+  {
+    pwm_left = 0;
+    pwm_right = 0;
+    carStop();
+    return;
+  }
+
+  
   double balance_control_output = kp_balance * (kalmanfilter_angle - angle_zero) + kd_balance * (kalmanfilter.Gyro_x - angular_velocity_zero);
 
   speed_control_period_count++;
