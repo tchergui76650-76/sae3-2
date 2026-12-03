@@ -1,3 +1,5 @@
+void startStandUp();
+
 char key_value = '\0';
 char key_flag = '\0';
 char key_mode = 0;
