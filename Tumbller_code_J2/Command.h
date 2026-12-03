@@ -41,6 +41,7 @@ bool getKeyValue()
       break;
     case 4:
       key_value = '3';
+      startStandUp();
       break;
     default:
       break;
