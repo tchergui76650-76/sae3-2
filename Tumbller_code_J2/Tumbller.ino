@@ -1,6 +1,4 @@
 // Tumbller : equilibrage autonome + redressement par balancier avec S2
-// Arduino Uno / ATmega328P - MPU6050 - driver moteur double
-
 #include <Arduino.h>
 #include <Wire.h>
 #include <avr/interrupt.h>
