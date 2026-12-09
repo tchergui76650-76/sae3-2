@@ -75,15 +75,25 @@ bool mpuRead(int16_t &ax, int16_t &ay, int16_t &az,
 
 
 // FILTRE COMPLEMENTAIRE
+class ComplementaryFilter {
+public:
+  float gyroX = 0.0f;
+  float gyroZ = 0.0f;
+  float angle = 0.0f;
 
+  void update(int16_t ayVal, int16_t azVal,
+              int16_t gxVal, int16_t gzVal) {
+    const float dt = 0.005f;
+    const float alpha = 0.98f;
+    float accelAngle = atan2((float)ayVal, (float)azVal) * 57.2958f;
+    gyroX = (gxVal - 128.1f) / 131.0f;
+    gyroZ = -gzVal / 131.0f;
+    angle = alpha * (angle + gyroX * dt) + (1.0f - alpha) * accelAngle;
+  }
+};
 
-
-
-
-
-
-
-
+ComplementaryFilter compFilter;
+int16_t ax = 0, ay = 0, az = 0, gx = 0, gy = 0, gz = 0;
 
 
 // ENCODEURS
@@ -138,8 +148,8 @@ void balanceCar() {
     carStop();
     return;
   }
-  kalman.update(ax, ay, az, gx, gz);
-  balanceAngle = kalman.angle;
+  compFilter.update(ay, az, gx, gz);
+  balanceAngle = compFilter.angle;
 
 
   // DETECTION DE LA POSITION DE DEPART
@@ -212,7 +222,7 @@ void balanceCar() {
   // REGULATEUR D'EQUILIBRAGE PD
   double balanceOutput =
       kp_balance * (balanceAngle - angle_zero)
-    + kd_balance * (kalman.Gyro_x - angular_velocity_zero);
+    + kd_balance * (compFilter.gyroX - angular_velocity_zero);
 
 
   // REGULATEUR DE VITESSE PI ET ROTATION
@@ -230,7 +240,7 @@ void balanceCar() {
     speedOutput =
       -kp_speed * speedFilter
       -ki_speed * speedIntegral;
-    turnOutput = targetTurn + kd_turn * kalman.Gyro_z;
+    turnOutput = targetTurn + kd_turn * compFilter.gyroZ;
   }
 
 
