@@ -74,50 +74,16 @@ bool mpuRead(int16_t &ax, int16_t &ay, int16_t &az,
 }
 
 
-// FILTRE DE KALMAN
-class KalmanFilter {
-public:
-  float Gyro_x, Gyro_z, angle = 0;
-  void update(int16_t ax, int16_t ay, int16_t az,
-              int16_t gx, int16_t gz);
-private:
-  float q_bias = 0;
-  float P[2][2] = {
-    {1, 0},
-    {0, 1}
-  };
-};
+// FILTRE COMPLEMENTAIRE
 
 
-// Mise a jour du filtre de Kalman
-void KalmanFilter::update(int16_t ax, int16_t ay, int16_t az,
-                          int16_t gx, int16_t gz) {
-  const float dt = 0.005f;
-  const float QA = 0.001f;
-  const float QG = 0.005f;
-  const float RA = 0.5f;
-  float measured = atan2((float)ay, (float)az) * 57.3f;
-  Gyro_x = (gx - 128.1f) / 131.0f;
-  float rate = Gyro_x - q_bias;
-  angle += rate * dt;
-  float error = measured - angle;
-  float p00 = P[0][0] + (QA - P[0][1] - P[1][0]) * dt;
-  float p01 = P[0][1] - P[1][1] * dt;
-  float p10 = P[1][0] - P[1][1] * dt;
-  float p11 = P[1][1] + QG * dt;
-  float k0 = p00 / (RA + p00);
-  float k1 = p10 / (RA + p00);
-  P[0][0] = p00 - k0 * p00;
-  P[0][1] = p01 - k0 * p01;
-  P[1][0] = p10 - k1 * p00;
-  P[1][1] = p11 - k1 * p01;
-  angle += k0 * error;
-  q_bias += k1 * error;
-  Gyro_z = -gz / 131.0f;
-}
 
-KalmanFilter kalman;
-int16_t ax, ay, az, gx, gy, gz;
+
+
+
+
+
+
 
 
 // ENCODEURS
