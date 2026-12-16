@@ -1,9 +1,9 @@
-// Tumbller : equilibrage autonome et redressement par balancier avec S2
+// Tumbller : equilibrage autonome, redressement par S2 et detection d'obstacle (jalon 3)
 #include <Arduino.h>
 #include <Wire.h>
 #include <avr/interrupt.h>
 
-// Broches moteurs, encodeur, bouton S2 et adresse I2C du MPU6050
+// Broches moteurs, encodeurs, bouton S2, ultrasons et adresse MPU6050
 #define AIN1 7
 #define PWMA_LEFT 5
 #define BIN1 12
@@ -11,15 +11,17 @@
 #define STBY_PIN 8
 #define ENCODER_LEFT_A_PIN 2
 #define S2_BUTTON_PIN 10
+#define TRIG_PIN 11
+#define ECHO_PIN 17
 #define MPU_ADDR 0x68
 
 // Etats de fonctionnement du robot
 enum MOTION_MODE {
-  STANDBY,      // Equilibre actif
-  STOP,         // Moteurs arretes
-  START,        // Demarrage
-  RECOVER_WAIT, // Attente avant le balancier
-  RECOVER       // Balancier de redressement
+  STANDBY,
+  STOP,
+  START,
+  RECOVER_WAIT,
+  RECOVER
 };
 
 volatile MOTION_MODE motion_mode = STOP;
@@ -32,6 +34,13 @@ const unsigned long recoveryWaitMs = 1500;
 const unsigned long recoveryPhaseMs = 300;
 const int recoverySpeed = 25;
 int recoveryDirection = 1;
+
+// Parametres de detection d'obstacle
+unsigned long lastSonarTime = 0;
+const unsigned long sonarIntervalMs = 100;
+const float obstacleThresholdCm = 25.0f;
+float obstacleDistanceCm = 999.0f;
+bool obstacleDetected = false;
 
 // Ecriture d'un registre du MPU6050 en I2C
 void mpuWrite(uint8_t reg, uint8_t value) {
@@ -122,6 +131,21 @@ double pwmR = 0;
 float balanceAngle = 0;
 const int8_t angleMin = -22;
 const int8_t angleMax = 22;
+
+// Mesure de distance en centimetres avec timeout court (15 ms)
+float readObstacleDistanceCm() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  unsigned long duration = pulseIn(ECHO_PIN, HIGH, 15000UL);
+  if (duration == 0) {
+    return 999.0f;
+  }
+  return (duration * 0.0343f) * 0.5f;
+}
 
 // Coupure des moteurs
 void carStop() {
@@ -248,6 +272,7 @@ void balanceCar() {
   if (motion_mode == STOP) {
     speedIntegral = 0;
     targetSpeed = 0;
+    targetTurn = 0;
     pwmL = 0;
     pwmR = 0;
     carStop();
@@ -300,6 +325,9 @@ void setup() {
   pinMode(PWMB_RIGHT, OUTPUT);
   pinMode(STBY_PIN, OUTPUT);
   pinMode(S2_BUTTON_PIN, INPUT_PULLUP);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  digitalWrite(TRIG_PIN, LOW);
 
   motion_mode = STOP;
   startupLock = true;
@@ -365,6 +393,22 @@ void loop() {
       recoveryDirection = -recoveryDirection;
       targetSpeed = recoveryDirection * recoverySpeed;
       speedIntegral = 0;
+    }
+  }
+
+  // Detection d'obstacle toutes les 100 ms sans bloquer la boucle de 5 ms
+  if (millis() - lastSonarTime >= sonarIntervalMs) {
+    lastSonarTime = millis();
+    obstacleDistanceCm = readObstacleDistanceCm();
+    obstacleDetected = (obstacleDistanceCm < obstacleThresholdCm);
+
+    if (motion_mode == STANDBY) {
+      if (obstacleDetected) {
+        targetSpeed = 0;
+        targetTurn = 25;
+      } else {
+        targetTurn = 0;
+      }
     }
   }
 }
