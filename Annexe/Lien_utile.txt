@@ -4,3 +4,4 @@ https://github.com/elegooofficial/ELEGOO-TumbllerV1.1-Self-Balancing-Car-Tutoria
 https://www.elegoo.com/blogs/arduino-projects/elegoo-tumbller-self-balancing-robot-car-tutorial
 https://fr.mathworks.com/discovery/kalman-filter.html
 https://fr.mathworks.com/help/nav/ref/complementaryfilter-system-object.html
+https://fr.scribd.com/document/491156810/Fiche-capteur-HC
