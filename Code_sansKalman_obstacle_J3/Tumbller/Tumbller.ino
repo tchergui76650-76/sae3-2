@@ -1,4 +1,4 @@
-// Tumbller : equilibrage autonome, redressement par S2 et detection d'obstacle (jalon 3)
+// Tumbller : equilibrage autonome, redressement par S2 et detection d'obstacle sans avance auto
 #include <Arduino.h>
 #include <Wire.h>
 #include <avr/interrupt.h>
@@ -35,10 +35,13 @@ const unsigned long recoveryPhaseMs = 300;
 const int recoverySpeed = 25;
 int recoveryDirection = 1;
 
-// Parametres de detection d'obstacle
+// Parametres de detection d'obstacle et maintien d'evitement
 unsigned long lastSonarTime = 0;
+unsigned long avoidUntilTime = 0;
 const unsigned long sonarIntervalMs = 100;
-const float obstacleThresholdCm = 25.0f;
+const unsigned long avoidHoldMs = 700;
+const float obstacleThresholdCm = 24.0f;
+const int avoidTurnSpeed = 50;
 float obstacleDistanceCm = 999.0f;
 bool obstacleDetected = false;
 
@@ -396,19 +399,24 @@ void loop() {
     }
   }
 
-  // Detection d'obstacle toutes les 100 ms sans bloquer la boucle de 5 ms
+  // Detection d'obstacle toutes les 100 ms en mode STANDBY sans avance automatique
   if (millis() - lastSonarTime >= sonarIntervalMs) {
     lastSonarTime = millis();
     obstacleDistanceCm = readObstacleDistanceCm();
     obstacleDetected = (obstacleDistanceCm < obstacleThresholdCm);
 
     if (motion_mode == STANDBY) {
-      if (obstacleDetected) {
-        targetSpeed = 0;
-        targetTurn = 25;
+      targetSpeed = 0;
+      if (obstacleDetected || millis() < avoidUntilTime) {
+        if (obstacleDetected) {
+          avoidUntilTime = millis() + avoidHoldMs;
+        }
+        targetTurn = avoidTurnSpeed;
       } else {
         targetTurn = 0;
       }
+    } else {
+      avoidUntilTime = 0;
     }
   }
 }
